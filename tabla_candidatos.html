@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Candidatos — Motion Grapher IA</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0e0e0e;
+    --surface: #161616;
+    --border: #2a2a2a;
+    --accent: #c8ff00;
+    --accent2: #ff5f40;
+    --text: #f0f0f0;
+    --muted: #888;
+    --warn: #ff5f40;
+    --ok: #c8ff00;
+    --mid: #ffca28;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    min-height: 100vh;
+    padding: 40px 24px;
+  }
+
+  header {
+    margin-bottom: 40px;
+  }
+
+  .label {
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+
+  h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(28px, 5vw, 48px);
+    font-weight: 800;
+    line-height: 1;
+    color: var(--text);
+  }
+
+  h1 span {
+    color: var(--accent);
+  }
+
+  .subtitle {
+    margin-top: 10px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 24px;
+    position: relative;
+    transition: border-color 0.2s;
+  }
+
+  .card:hover {
+    border-color: #444;
+  }
+
+  .card.highlight {
+    border-color: var(--accent);
+  }
+
+  .card-header {
+    margin-bottom: 20px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .card-name {
+    font-family: 'Syne', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 4px;
+    line-height: 1.2;
+  }
+
+  .card-age {
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .tag-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 16px;
+  }
+
+  .tag {
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border-radius: 2px;
+    border: 1px solid var(--border);
+    color: var(--muted);
+  }
+
+  .tag.experto { border-color: var(--ok); color: var(--ok); }
+  .tag.intermedio { border-color: var(--mid); color: var(--mid); }
+
+  .row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 10px;
+    font-size: 12px;
+    gap: 12px;
+  }
+
+  .row-label {
+    color: var(--muted);
+    flex-shrink: 0;
+    width: 90px;
+  }
+
+  .row-value {
+    text-align: right;
+    line-height: 1.4;
+  }
+
+  .pill {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 2px;
+    font-size: 11px;
+  }
+
+  .pill.ok { background: rgba(200,255,0,0.12); color: var(--ok); }
+  .pill.warn { background: rgba(255,95,64,0.12); color: var(--warn); }
+  .pill.neutral { background: rgba(255,255,255,0.06); color: var(--text); }
+  .pill.mid { background: rgba(255,202,40,0.12); color: var(--mid); }
+
+  .rem {
+    font-family: 'Syne', sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--accent);
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+  }
+
+  .rem.over {
+    color: var(--warn);
+  }
+
+  .rem small {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    font-weight: 400;
+    display: block;
+    margin-top: 2px;
+  }
+
+  .badge-nocomp {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    font-size: 18px;
+    title: "Sin computadora";
+  }
+
+  .edu-pub {
+    font-size: 11px;
+    color: var(--ok);
+    margin-top: 6px;
+  }
+
+  .edu-check {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 6px;
+  }
+
+  .tools {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+
+  .nota {
+    margin-top: 40px;
+    font-size: 11px;
+    color: var(--muted);
+    border-top: 1px solid var(--border);
+    padding-top: 16px;
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+
+  .nota span { display: flex; align-items: center; gap: 6px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="label">Gelatina — Hiring 2026</div>
+  <h1>Motion Grapher<br><span>+ IA</span></h1>
+  <div class="subtitle">Lista corta · 5 candidatos preseleccionados</div>
+</header>
+
+<div class="grid">
+
+  <!-- Camil -->
+  <div class="card highlight">
+    <div class="card-header">
+      <div class="card-name">Camil Inda Arias</div>
+      <div class="card-age">28 años</div>
+      <div class="edu-pub">✓ ENERC · UNSAM</div>
+    </div>
+    <div class="tag-row">
+      <span class="tag experto">Edición experto</span>
+      <span class="tag experto">Animación experto</span>
+      <span class="tag intermedio">IA intermedio</span>
+    </div>
+    <div class="row">
+      <span class="row-label">Herramientas</span>
+      <span class="row-value tools">Premier · DaVinci · CapCut</span>
+    </div>
+    <div class="row">
+      <span class="row-label">Extras</span>
+      <span class="row-value tools">VFX · 2D/3D · Diseño gráfico</span>
+    </div>
+    <div class="row">
+      <span class="row-label">Presencial</span>
+      <span class="row-value"><span class="pill ok">Total</span></span>
+    </div>
+    <div class="row">
+      <span class="row-label">Computadora</span>
+      <span class="row-value"><span class="pill ok">✓ Sí</span></span>
+    </div>
+    <div class="row">
+      <span class="row-label">Disponib.</span>
+      <span class="row-value">FT · PT · Proyecto</span>
+    </div>
+    <div class="rem">$800.000<small>dentro del presupuesto</small></div>
+  </div>
+
+  <!-- Brandariz -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-name">Andrés Brandariz</div>
+      <div class="card-age">32 años</div>
+      <div class="edu-check">? Educación pública por confirmar</div>
+    </div>
+    <div class="tag-row">
+      <span class="tag experto">Edición experto</span>
+      <span class="tag experto">Animación experto</span>
+      <span class="tag intermedio">IA intermedio</span>
+    </div>
+    <div class="row">
+      <span class="row-label">Herramientas</span>
+      <span class="row-value tools">Premier · DaVinci · CapCut</span>
+    </div>
+    <div class="row">
+      <span class="row-label">Extras</span>
+      <span class="row-value tools">Guionista · Realizador · Subtitulador EN/ES · Fotógrafo</span>
+    </div>
+    <div class="row">
+      <span class="row-label">Presencial</span>
+      <span class="row-value"><span class="pill ok">Total</span></span>
+    </div>
+    <div class="row">
+      <span class="row-label">Computadora</span>
+      <span class="row-value"><span class="pill ok">✓ Sí</span></span>
+    </div>
+    <div class="row">
+      <span class="row-label">Disponib.</span>
+      <span class="row-value">FT · PT · Proyecto</span>
+    </div>
+    <div class="rem">$1.000.000<small>tope del presupuesto</small></div>
+  </div>
+
+  <!-- Pagani -->
+  <div class="card">
+    <div class="badge-nocomp" title="Sin computadora propia">🔴</div>
+    <div class="card-header">
+      <div class="card-name">Matias Pagani</div>
+      <div class="card-age">28 años</div>
+      <div class="edu-pub">✓ UNSAM · Instituto Avellaneda</div>
+    </div>
+    <div class="tag-row">
+      <span class="tag experto">Edición experto</span>
+      <span class="tag intermedio">Animación intermedio</span>
+      <span class="tag intermedio">IA intermedio</span>
+    </div>
+    <div class="row">
+      <span class="row-label">Herramientas</span>
+      <span class="row-value tools">Premier · CapCut · After Effects · OBS</span>
+    </div>
+    <div class="row">
+      <span class="row-label">Extras</span>
+      <span class="row-value tools">Asistencia de dirección · Documental</span>
+    </div>
+    <div class="row">
+      <span class="row-label">Presencial</span>
+      <span class="row-value"><span class="pill ok">Total</span></span>
+    </div>
+    <div class="row">
+      <span class="row-label">Computadora</span>
+      <span class="row-value"><span class="pill warn">❌ No</span></span>
+    </div>
+    <div class="row">
+      <span class="row-label">Disponib.</span>
+      <span class="row-value">FT · PT · Proyecto</span>
+    </div>
+    <div class="rem">$800.000<small>dentro del presupuesto</small></div>
+  </div>
+
+  <!-- Esteban -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-name">Esteban Fernández</div>
+      <div class="card-age">32 años</div>
+      <div class="edu-pub">✓ ENERC</div>
+    </div>
+    <div class="tag-row">
+      <span class="tag experto">Edición experto</span>
+      <span class="tag experto">Animación experto</span>
+      <span class="tag experto">IA experto</span>
+    </div>
+    <div class="row">
+      <span class="row-label">Herramientas</span>
+      <span class="row-value tools">Premier · Blender · After Effects</span>
+    </div>
+    <div class="row">
+      <span class="row-label">Extras</span>
+      <span class="row-value tools">3D ENERC · 9 años LA 100 / Radio Mitre</span>
+    </div>
+    <div class="row">
+      <span class="row-label">Presencial</span>
+      <span class="row-value"><span class="pill warn">Solo home office</span></span>
+    </div>
+    <div class="row">
+      <span class="row-label">Computadora</span>
+      <span class="row-value"><span class="pill ok">✓ Sí</span></span>
+    </div>
+    <div class="row">
+      <span class="row-label">Disponib.</span>
+      <span class="row-value">PT · Proyecto</span>
+    </div>
+    <div class="rem">$600.000<small>dentro del presupuesto</small></div>
+  </div>
+
+  <!-- Adolfo -->
+  <div class="card">
+    <div class="badge-nocomp" title="Sin computadora propia">🔴</div>
+    <div class="card-header">
+      <div class="card-name">Adolfo Castelló</div>
+      <div class="card-age">25 años</div>
+      <div class="edu-check">? Educación pública por confirmar</div>
+    </div>
+    <div class="tag-row">
+      <span class="tag experto">Edición experto</span>
+      <span class="tag experto">Animación experto</span>
+      <span class="tag experto">IA experto</span>
+    </div>
+    <div class="row">
+      <span class="row-label">Herramientas</span>
+      <span class="row-value tools">Premier · DaVinci · CapCut</span>
+    </div>
+    <div class="row">
+      <span class="row-label">Extras</span>
+      <span class="row-value tools">Realización · Cámaras/luces · Animación 3D</span>
+    </div>
+    <div class="row">
+      <span class="row-label">Presencial</span>
+      <span class="row-value"><span class="pill ok">Total</span></span>
+    </div>
+    <div class="row">
+      <span class="row-label">Computadora</span>
+      <span class="row-value"><span class="pill warn">❌ No</span></span>
+    </div>
+    <div class="row">
+      <span class="row-label">Disponib.</span>
+      <span class="row-value">FT · PT · Proyecto</span>
+    </div>
+    <div class="rem over">$1.200.000<small>sobre el presupuesto</small></div>
+  </div>
+
+</div>
+
+<div class="nota">
+  <span>🟢 <b>Verde</b> = OK</span>
+  <span>🟡 <b>Amarillo</b> = Intermedio / a considerar</span>
+  <span>🔴 <b>Rojo</b> = Alerta (sin computadora)</span>
+  <span>⭐ <b>Borde verde</b> = Candidata destacada</span>
+</div>
+
+</body>
+</html>
